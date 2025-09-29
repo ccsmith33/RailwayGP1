@@ -15,8 +15,11 @@ builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"))
 builder.Services.Configure<AdminSettings>(builder.Configuration.GetSection("AdminSettings"));
 
 // Add Entity Framework
+var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL") ?? 
+                      builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+                      "Data Source=books.db";
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=books.db"));
+    options.UseSqlite(connectionString));
 
 // Add services to the container.
 builder.Services.AddScoped<BookService>();
@@ -199,8 +202,10 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Get the actual assigned port and make it available
-var port = app.Urls.FirstOrDefault()?.Split(':').LastOrDefault() ?? "5032";
+// Configure port for Railway
+var port = Environment.GetEnvironmentVariable("PORT") ?? "5032";
+app.Urls.Add($"http://0.0.0.0:{port}");
+
 Console.WriteLine($"Server running on port: {port}");
 
 // Add endpoint to expose the port to client

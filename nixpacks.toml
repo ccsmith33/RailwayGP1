@@ -1,0 +1,11 @@
+[phases.setup]
+nixPkgs = ["dotnet-sdk_8"]
+
+[phases.install]
+cmds = ["cd api/api && dotnet restore"]
+
+[phases.build]
+cmds = ["cd api/api && dotnet build --configuration Release"]
+
+[start]
+cmd = "cd api/api && dotnet run --urls=http://0.0.0.0:$PORT"
